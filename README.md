@@ -76,6 +76,25 @@ Both models use the same state features and the same request-level held-out spli
 
 Coefficient recovery fits an unregularized logistic model on the six generating-equation terms that can be rebuilt from the state (latent cooperativeness, urgency x sensitivity, tie x sensitivity, time match x sensitivity, network position, topic fit) and correlates the fitted coefficients with the generator's true weights. Cooperativeness, urgency and tie are recovered close to their true values. The network-position coefficient comes out negative: the decaying load term is not in the state, and well-connected members are exposed more often and carry more load, so the network-position term absorbs the omitted load effect. The check is reported in `validation_report.json` under `data.coef_recovery` and is skipped for ingested real data, which lacks the generator's latent features.
 
+### Misspecified generator
+
+`cbpipe.experiments.misspec` adds a factor to the generating equation that is never written to the state (`generation.w_hidden`, off by default), so every model fit on the state is misspecified. Two kinds are tried: a fresh value per exposure (an unobserved momentary state such as availability) and a persistent trait per member. Default configuration, seed 42:
+
+| Hidden factor | `w_hidden` | Action rate | P1-P3 | Logistic AUC | Gradient-boosted AUC |
+|---|---|---|---|---|---|
+| none (baseline) | 0 | 31.2% | pass | 0.839 | 0.846 |
+| per exposure | 1 | 32.4% | pass | 0.815 | 0.821 |
+| per exposure | 2 | 34.8% | pass | 0.765 | 0.770 |
+| per member | 1 | 32.0% | pass | 0.833 | 0.846 |
+| per member | 2 | 33.3% | pass | 0.857 | 0.875 |
+
+```bash
+python -m cbpipe.experiments.misspec                          # both kinds, weights 0, 1, 2 (about 1 minute)
+python -m cbpipe.experiments.misspec --members 600 --posts 300 --level exposure
+```
+
+P1-P3 hold in every case. A per-exposure hidden factor lowers AUC for both models, as expected when part of the cause is unobservable. A per-member hidden trait does not: members with a high hidden trait act more often, so the history features reveal it (on the default world its correlation with `past_conversion` is 0.60 at `w_hidden` = 2), and the extra between-member variation even raises AUC. With the history features removed, the logistic AUC falls from 0.826 to 0.773 at `w_hidden` = 2, so the trait is hidden only where the history is short. The data checks therefore detect neither kind of misspecification by themselves; they guarantee the shape of the data, not that the state contains every cause.
+
 These numbers describe the synthetic world, whose generator is built to have these properties. They show that the pipeline preserves the properties end to end; they are not claims about real human behavior.
 
 ## Real data
@@ -92,6 +111,7 @@ cbpipe/export_physical.py RL transitions and Gymnasium stub
 cbpipe/export_social.py   agent policies, network and Mesa stub
 cbpipe/export_bdt.py      digital twins and query API
 cbpipe/validate.py        P1-P3 and exporter checks
+cbpipe/experiments/       misspecified-generator experiment
 cbpipe/cli.py             command-line interface
 notebooks/                the original Colab notebook (v10)
 tests/                    end-to-end tests

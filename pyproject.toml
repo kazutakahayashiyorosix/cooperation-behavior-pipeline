@@ -21,4 +21,4 @@ test = ["pytest"]
 cbpipe = "cbpipe.cli:main"
 
 [tool.setuptools]
-packages = ["cbpipe"]
+packages = ["cbpipe", "cbpipe.experiments"]
