@@ -5,7 +5,11 @@ DEFAULT_CONFIG = {
     "world": {"n_members": 5000, "n_posts": 2000, "seed": 42, "n_clusters": 20, "n_topics": 6},
     "generation": {"beta0_share": -5.0, "beta0_reply": -4.6, "w_latent_coop": 1.8,
                    "w_urgency": 2.0, "w_tie": 1.4, "w_time": 0.7, "w_load": 0.9,
-                   "w_netpos": 1.0, "w_topic": 1.1, "noise_sd": 0.35},
+                   "w_netpos": 1.0, "w_topic": 1.1, "noise_sd": 0.35,
+                   # weight of a factor that is not in the state (0 = off), drawn per
+                   # "member" (persistent trait) or per "exposure" (transient);
+                   # used by cbpipe.experiments.misspec
+                   "w_hidden": 0.0, "hidden_level": "member"},
     "counterfactual": {"enabled": True, "urgency_delta": 0.3},
     "output": {"dir": "cbpipe_output", "format": "parquet"},
     "exporters": {

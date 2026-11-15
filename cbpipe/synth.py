@@ -53,6 +53,11 @@ class YorosixWorld:
             "sens_time": rng.normal(1.0, 0.4, n),
             "sens_load": rng.uniform(0.5, 1.5, n),
         }
+        # Hidden factor for the misspecification experiment (cbpipe.experiments.misspec).
+        # It is drawn from its own generator so the draws above, and therefore the default world,
+        # are unchanged. It enters the generating equation only when generation.w_hidden != 0,
+        # and it is never written to the state, so a model fit on the state cannot see it.
+        self.mem["hidden"] = np.random.default_rng([self.seed, 101]).normal(0, 1, n)
         # Indexes
         self.idx = {mid: i for i, mid in enumerate(self.mem["id"])}
         # Clusters / bridges
@@ -79,6 +84,14 @@ class YorosixWorld:
         """Return a list of BehaviorEvent. urgency_shift gives a counterfactual world."""
         rng = np.random.default_rng(self.seed + (1 if urgency_shift else 0))
         G = self.G
+        # Hidden factor for the misspecification experiment (off by default). "member" uses the
+        # persistent per-member trait; "exposure" draws a fresh value for every exposure from a
+        # separate generator, so `rng` and therefore the default world are unaffected.
+        w_hidden = float(G.get("w_hidden", 0.0))
+        hidden_level = G.get("hidden_level", "member")
+        if hidden_level not in ("member", "exposure"):
+            raise ValueError(f"unknown generation.hidden_level: {hidden_level}")
+        hrng = np.random.default_rng([self.seed, 102, 1 if urgency_shift else 0])
 
         # State (evolves over time): load, each person's past action times
         load = {mid: 0.0 for mid in self.mem["id"]}
@@ -159,6 +172,11 @@ class YorosixWorld:
                      + G["w_netpos"] * self.netpos[u]
                      + G["w_topic"] * topic_fit
                      + rng.normal(0, G["noise_sd"]))
+                if w_hidden:
+                    # Not in the state: deliberately omitted to misspecify the model.
+                    h = (self._m(u, "hidden") if hidden_level == "member"
+                         else hrng.normal(0, 1))
+                    z += w_hidden * h
                 p_share = sigmoid(z)
                 z_reply = z - G["beta0_share"] + G["beta0_reply"]
                 p_reply = sigmoid(z_reply)
