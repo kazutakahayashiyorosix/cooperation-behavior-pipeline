@@ -1,0 +1,49 @@
+# Example cbpipe configuration.
+#
+# Usage:
+#   cbpipe run --config examples/config.yaml
+#
+# Every key is optional: values given here are merged into the defaults in
+# cbpipe/config.py, and anything left out keeps its default. Command-line
+# flags (--out, --members, --posts, --seed) override this file.
+# The values below describe a small world that runs in about 10 seconds;
+# the commented numbers are the defaults (used for the README results).
+
+world:
+  n_members: 600      # default 5000
+  n_posts: 300        # default 2000
+  seed: 42
+  n_clusters: 20
+  n_topics: 6
+
+# Weights of the synthetic generating equation (logit of acting).
+generation:
+  beta0_share: -5.0
+  beta0_reply: -4.6
+  w_latent_coop: 1.8
+  w_urgency: 2.0
+  w_tie: 1.4
+  w_time: 0.7
+  w_load: 0.9
+  w_netpos: 1.0
+  w_topic: 1.1
+  noise_sd: 0.35
+  # Factor that is never written to the state (0 = off). See
+  # cbpipe.experiments.misspec. hidden_level: "member" or "exposure".
+  w_hidden: 0.0
+  hidden_level: member
+
+# Second generation pass with urgency raised by urgency_delta, used for
+# counterfactual_summary.json and the digital-twin direction check.
+counterfactual:
+  enabled: true
+  urgency_delta: 0.3
+
+output:
+  dir: cbpipe_example_output
+
+exporters:
+  physical_ai:          # reward per action in transitions.parquet
+    reward_share: 1.0
+    reward_reply: 0.5
+    reward_none: 0.0
