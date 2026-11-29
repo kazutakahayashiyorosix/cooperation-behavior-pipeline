@@ -6,7 +6,7 @@ authors:
     given-names: Kazutaka
     affiliation: "YOROSIX, Osaka, Japan"
     orcid: "https://orcid.org/0009-0007-0052-0718"
-version: 0.10.0
+version: 0.11.0
 license: MIT
 repository-code: "https://github.com/kazutakahayashiyorosix/cooperation-behavior-pipeline"
 preferred-citation:

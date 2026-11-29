@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cbpipe"
-version = "0.10.0"
+version = "0.11.0"
 description = "Schema-unified pipeline producing cooperation-behavior data for RL, agent-based simulation and behavioral digital twins"
 readme = "README.md"
 license = {text = "MIT"}

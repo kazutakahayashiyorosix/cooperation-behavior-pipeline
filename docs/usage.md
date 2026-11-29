@@ -1,6 +1,6 @@
 # Using cbpipe
 
-This guide walks through one small synthetic world and then uses each of the three exporters. Every command and number below was produced with cbpipe 0.10.0 on the example configuration (`examples/config.yaml`: 600 members, 300 posts, seed 42). Model outputs can differ slightly with other versions of scikit-learn.
+This guide walks through one small synthetic world and then uses each of the three exporters. Every command and number below was produced with cbpipe 0.11.0 (unchanged from 0.10.0) on the example configuration (`examples/config.yaml`: 600 members, 300 posts, seed 42). Model outputs can differ slightly with other versions of scikit-learn.
 
 ## 1. Install
 
