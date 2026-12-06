@@ -45,6 +45,7 @@ cbpipe generate --out demo
 cbpipe export   --out demo
 cbpipe validate --out demo
 cbpipe ingest   --data-dir /path/to/platform_csv_exports --out real
+cbpipe ingest-gharchive --gharchive 2024-01-15-*.json.gz --out gh
 ```
 
 From Python:
@@ -101,12 +102,19 @@ These numbers describe the synthetic world, whose generator is built to have the
 
 `cbpipe ingest` reads CSV exports of a mutual-aid platform (posts, share links, replies, visits, thanks, request metadata, members) and maps them to the same schema. The real logs available so far are small and dominated by operator test activity, so no model trained on them is claimed to perform well. No real data is included in this repository.
 
+## Public data: GitHub @-mention handoffs
+
+`cbpipe ingest-gharchive` (Python: `gharchive_ingest`) maps the public GitHub event stream published by [GH Archive](https://www.gharchive.org) to the same schema, so the pipeline can be tried on real behavior without platform data. An issue is a request; each @-mention of a user in an issue body or comment is an exposure (handoff). The mentioned user's first comment on that issue within the response window (default 168 hours, `--window-hours`) and before being mentioned there again is the action: `share` if the comment mentions someone else (the request is handed on), `reply` otherwise, and `none` if there is no comment. Mentions that get no answer stay in the candidate set. The state holds only the mentioned user's activity before the mention (earlier comments, hand-ons and mentions), the length of the issue and of the mentioning text, and how often the two users mentioned each other before. A thank-you from the mentioning user after the action is recorded as `outcome_thanks` and never enters the state. Bot accounts and mentions in code, e-mail addresses and `@org/team` mentions are ignored, and logins are replaced by integer IDs.
+
+[`examples/gharchive/build_sample.py`](examples/gharchive/build_sample.py) turns downloaded hourly GH Archive files into a small pseudonymised sample (logins, repository names and comment text removed). The sample itself is not yet in the repository: the automated development environment cannot reach GH Archive, so it has to be built from a manual download. The adapter is tested on an invented archive in `tests/test_gharchive.py`.
+
 ## Layout
 
 ```
 cbpipe/schema.py          behavior-event schema and anti-leakage checks
 cbpipe/synth.py           synthetic world generator
 cbpipe/ingest.py          real-log adapter
+cbpipe/gharchive.py       public-data adapter (GH Archive @-mention handoffs)
 cbpipe/export_physical.py RL transitions and Gymnasium stub
 cbpipe/export_social.py   agent policies, network and Mesa stub
 cbpipe/export_bdt.py      digital twins and query API
@@ -115,6 +123,7 @@ cbpipe/experiments/       misspecified-generator experiment
 cbpipe/cli.py             command-line interface
 docs/usage.md             worked examples for each exporter
 examples/config.yaml      commented example configuration
+examples/gharchive/       builder for a pseudonymised GH Archive sample
 notebooks/                the original Colab notebook (v10)
 tests/                    end-to-end tests
 ```

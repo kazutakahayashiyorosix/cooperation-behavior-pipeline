@@ -162,3 +162,21 @@ exporters: physical_ai learnable=True, social_sim reproduced=True, bdt counterfa
 ## 8. Your own data
 
 `cbpipe ingest --data-dir DIR --out real` reads CSV exports named `<table>_export_<suffix>.csv` (the last one in sort order is used) or `<table>_export.csv`. Only `request_visits_export` is required (columns `request_id`, `visitor_user_id`, `created_at`, optionally `action_taken`, `dwell_time_seconds`, `scrolled_percentage`, `ripple_depth`); `share_links_export`, `replies_export`, `thanks_logs_export`, `request_metadata_export` and `posts_export` are used when present. Every visit with a known visitor becomes a candidate event, and its state is built only from that member's activity before the visit. `tests/test_ingest.py` writes a small set of invented exports and is the best reference for the expected columns. Then run `cbpipe export --out real` and `cbpipe validate --out real`.
+
+## 9. Public GitHub data
+
+Download one or more hourly files from GH Archive (for example `https://data.gharchive.org/2024-01-15-10.json.gz`) and run
+
+```bash
+cbpipe ingest-gharchive --gharchive 2024-01-15-1*.json.gz --out gh --window-hours 168
+cbpipe export   --out gh
+cbpipe validate --out gh
+```
+
+or, from Python, `gharchive_ingest(paths, out_path=None, window_hours=168.0, drop_censored=False)`. Each @-mention in an issue body or comment becomes one event for the mentioned user; the README describes the labels. With only a few hours of data, many mentions have not yet had time to be answered; `drop_censored=True` drops mentions whose window runs past the last record. To keep a shareable sample without logins or text, use
+
+```bash
+python examples/gharchive/build_sample.py 2024-01-15-1*.json.gz --out examples/gharchive/sample.jsonl.gz --max-issues 200
+```
+
+The sample can be passed to `ingest-gharchive` like the original files and gives the same events.
