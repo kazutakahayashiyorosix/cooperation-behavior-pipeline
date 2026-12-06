@@ -6,6 +6,7 @@ One behavior-event schema feeds three consumers: reinforcement learning
 from .schema import BehaviorEvent, events_to_frame, state_columns, assert_no_leak, FORBIDDEN_IN_STATE
 from .synth import YorosixWorld
 from .ingest import ingest
+from .gharchive import gharchive_ingest
 from .export_physical import physical_ai_export
 from .export_social import social_sim_export
 from .export_bdt import bdt_export, TwinRegistry

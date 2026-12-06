@@ -1,4 +1,4 @@
-"""Command-line interface: generate, ingest, export, validate, or run all steps."""
+"""Command-line interface: generate, ingest, ingest-gharchive, export, validate, or run all steps."""
 import argparse
 import json
 import os
@@ -9,6 +9,7 @@ from .config import load_config
 from .schema import events_to_frame, assert_no_leak
 from .synth import YorosixWorld
 from .ingest import ingest
+from .gharchive import gharchive_ingest
 from .export_physical import physical_ai_export
 from .export_social import social_sim_export
 from .export_bdt import bdt_export
@@ -69,10 +70,14 @@ def cmd_validate(cfg, df):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="cbpipe", description=__doc__)
-    ap.add_argument("command", choices=["generate", "ingest", "export", "validate", "run"])
+    ap.add_argument("command", choices=["generate", "ingest", "ingest-gharchive", "export", "validate", "run"])
     ap.add_argument("--config", help="YAML or JSON file overriding the default config")
     ap.add_argument("--out", help="output directory")
     ap.add_argument("--data-dir", help="directory of platform CSV exports (for 'ingest')")
+    ap.add_argument("--gharchive", nargs="+", metavar="FILE",
+                    help="GH Archive .json/.json.gz files (for 'ingest-gharchive')")
+    ap.add_argument("--window-hours", type=float, default=168.0,
+                    help="response window after an @-mention (for 'ingest-gharchive')")
     ap.add_argument("--members", type=int, help="override world.n_members")
     ap.add_argument("--posts", type=int, help="override world.n_posts")
     ap.add_argument("--seed", type=int, help="override world.seed")
@@ -92,6 +97,10 @@ def main(argv=None):
         if not a.data_dir:
             ap.error("ingest requires --data-dir")
         ingest(a.data_dir, _events_path(cfg))
+    elif a.command == "ingest-gharchive":
+        if not a.gharchive:
+            ap.error("ingest-gharchive requires --gharchive FILE [FILE ...]")
+        gharchive_ingest(a.gharchive, _events_path(cfg), window_hours=a.window_hours)
     elif a.command in ("export", "validate"):
         df = pd.read_parquet(_events_path(cfg))
         if a.command == "export":
