@@ -36,7 +36,7 @@ cbpipe run --members 600 --posts 300 --out demo   # about 10 seconds
 cbpipe run                                        # full default world (about 1.7e5 events)
 ```
 
-`run` generates a synthetic world, exports the three artifacts and writes `validation_report.json`. The command exits with code 1 if any check fails. A commented example configuration is in [`examples/config.yaml`](examples/config.yaml) (`cbpipe run --config examples/config.yaml`), and [`docs/usage.md`](docs/usage.md) walks through each exporter with a worked example.
+`run` generates a synthetic world, exports the three artifacts and writes `validation_report.json`. The command exits with code 1 if any check fails. A commented example configuration is in [`examples/config.yaml`](examples/config.yaml) (`cbpipe run --config examples/config.yaml`), and [`docs/usage.md`](docs/usage.md) walks through each exporter with a worked example. [`docs/api.md`](docs/api.md) documents the Python API, and [`docs/design.md`](docs/design.md) explains the schema, the anti-leakage rule and the P1-P3 checks.
 
 Individual steps:
 
@@ -122,13 +122,13 @@ cbpipe/validate.py        P1-P3 and exporter checks
 cbpipe/experiments/       misspecified-generator experiment
 cbpipe/cli.py             command-line interface
 docs/usage.md             worked examples for each exporter
+docs/api.md               API reference for the core functions
+docs/design.md            design note: schema, anti-leakage rule, P1-P3 checks
 examples/config.yaml      commented example configuration
 examples/gharchive/       builder for a pseudonymised GH Archive sample
 notebooks/                the original Colab notebook (v10)
 tests/                    end-to-end tests
 ```
-
-Code comments are partly in Japanese.
 
 ## Citation
 
